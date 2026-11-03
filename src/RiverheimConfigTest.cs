@@ -19,7 +19,7 @@ namespace RiverheimConfig
     {
         private const string PluginGuid = "com.valheim.riverheim.config";
         private const string PluginName = "Riverheim Config";
-        private const string PluginVersion = "3.0.1";
+        private const string PluginVersion = "3.1.0";
         // Oldest version this one can play with: generation is identical since 3.0.0, so 3.0.x players and servers mix.
         private const string MinimumCompatibleVersion = "3.0.0";
         private const string RiverheimConfigMethod = "Riverheim.Configuration.ConfigManager:GetConfig";

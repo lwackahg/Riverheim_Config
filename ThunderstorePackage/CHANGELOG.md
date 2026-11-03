@@ -1,5 +1,90 @@
 # Riverheim Config - Changelog
 
+## [3.1.0] - 2026-11-03
+
+### New settings
+
+24 more of Riverheim's own values can now be changed (101 settings in all). Each one was rendered with Riverheim 1.2.1 at
+both ends of a wide range on seeds 400, 1337 and 2024, and its range stops where Riverheim fails or needs much more memory.
+Left at its default, a new setting changes nothing: stock
+worlds stay byte-identical.
+
+| Section | Setting | Range | What it does |
+| --- | --- | --- | --- |
+| Lakes | LakeSize | 0 - 300 m | How far lakes grow from their starting points; at 300 neighbouring lakes join into large inland waters |
+| Lakes | LakeSizeVariability | 0 - 3 | How much lake size varies from place to place |
+| Lakes | LakeMinCoastDistance | 0 - 2000 m | How far from the sea lakes may form; higher values push them inland |
+| Landmass | CoastalTrimVariance | 0 - 2 | How unevenly the coast is trimmed; higher values make ragged coasts and more small islands |
+| Landmass | SwirlWarp | 0 - 2 | How strongly the swirl arms' edges are distorted; higher values break the land into more, smaller islands |
+| Mountains | MountainPeakRate | 0 - 1 | How many mountain tops get a rock spire or a rounded peak |
+| Mountains | MountainSpireMinHeight, MountainSpireMaxHeight | 0 - 200 m | Height range of those rock spires |
+| River features | SourcePondChance | 0 - 1 | Chance of a small pond at a river's source |
+| Terrain | HillRate | 0 - 1 | How many small rounded hills Meadows, Black Forest and Plains get |
+| Terrain | ShorePlateauRate, ShorePlateauMinHeight | 0 - 1, 0 - 100 m | Raised plateaus with a steep side on land next to water |
+| Terrain | RiverBankMaxHeight | 0 - 200 | How deep river banks are carved; at 0 most rivers are gone |
+| Terrain | RiverBankSmoothness | 0.5 - 30 | How softly river banks blend in; at 30 rivers become broad, flooded valleys |
+| Terrain | MistlandsRoughness | 0 - 400 | Height of the Mistlands' jagged hills and gullies |
+| Terrain | SwampPathDepth | -40 - 20 | Height of the raised paths through swamps; at 20 the swamp is almost dry |
+| Biome patch sizes (new) | MeadowsPatchSize, ForestPatchSize, SwampPatchSize, PlainsPatchSize, MistlandsPatchSize, MarshPatchSize | see SETTINGS.md | The size each biome's patches aim for. Smaller patches also mean more of that biome: Swamp at 100 has about 70% more land in about 10 times as many patches |
+| Forests (new) | ForestPatternSize | 50 - 2000 m | Size of the pattern that sets how densely land is wooded |
+| Forests (new) | MeadowsRiversideTrees | -1 - 1 | Forest along Meadows riverbanks; negative keeps them open |
+
+- CoastalTrimVariance and SwirlWarp reshape the land across the whole world: any change gives a different map for the same
+  seed.
+- RiverBankMaxHeight stops at 200: higher values change almost nothing on the map but need much more memory (500: about 4
+  times the default). RiverBankSmoothness 0 makes Riverheim fail, so it starts at 0.5.
+- The patch sizes stop above 0: at 0 Riverheim drops the size target altogether, which does not behave like a very small or
+  a very large value.
+- SourcePondChance, the mountain spires and the hills are small features: on AtlasBuilder maps they show only in close-ups.
+- Looked at and left out: river source crags, Plains riverside trees and the upper height limit of shore plateaus changed the
+  map too little to see or describe.
+
+### Safer ranges
+
+Every setting's minimum and maximum was rendered with Riverheim 1.2.1 on several seeds, then the values in between where the
+map jumped. Ten settings had ends where Riverheim cannot generate the world (or needs absurd memory); their ranges now stop at
+the last value that worked on every seed tested. BepInEx clamps an old out-of-range value to the new limit.
+
+| Setting | Was | Now | Why |
+| --- | --- | --- | --- |
+| WorldRadius | 1000 - 100000 | 4000 - 100000 | 2500 fails |
+| TileSpacing | 10 - 1000 | 10 - 150 | 200 fails on some seeds |
+| SeaFloorDepth | -1000 - 1000 | -1000 - 0 | anything above 0 fails |
+| MountainHeight | -1000 - 1000 | 0 - 200 | -100 and 300 fail |
+| MeanderPeriod | 0 - 100 | 0.5 - 100 | 0 fails |
+| SmallIslandSizeThreshold | 0 - 100000 | 0 - 4000 | 6000 fails on some seeds |
+| CoastalTrimDistance | 0 - 10000 | 0 - 1000 | 2000 fails |
+| ChannelWidth | 0 - 10000 | 0 - 500 | 1500 needs about 15 GB of memory to generate |
+| LandSlope | 0 - 100 | 0.2 - 100 | 0.1 fails on some seeds |
+| PlainsShapingIntensity | 0 - 100 | 0 - 6 | 10 fails |
+
+- Combinations can still fail even when each value is in range (very deep sea floor with very low land slope fails most
+  often). Try a new combination in the AtlasBuilder UI first.
+- `FlatlandThreshold` now warns that above about 0.35 flatland erases mountain ground: at 0.4 the Mountain biome, and its silver, is almost gone.
+
+### Presets, remade
+
+The presets are now grouped by land shape (classic, continents, islands, rings, spirals, wild), each with a preview map of seed 400 in the README and in `presets/previews`. Every recommended preset was generated on 13 seeds (every progression biome on every seed) and, new in this release, created as a real world on 3 seeds on a dedicated server to check that Valheim's own placement rules find room for Moder's altar, Hildir's cave and camp, the Bog Witch and every other key location.
+
+That check found problems in presets that had shipped:
+
+- **Highlands** (3.0.1) left **no room for Moder's altar** on one of three seeds and only 2-4 places for Hildir's cave: its many small mountains stay low (the highest about 215-240 m; the altar needs 150-500 m and nearly flat ground). Rebuilt: steeper land with Riverheim's normal mountain sizes. Its mountains now reach 370-750 m, it has about 40% more Mountain than stock, and 36-63 places for the altar.
+- **Archipelago** (3.0.1) had **no room for Hildir's camp** on two of three seeds: the only Meadows was on the start island, and her camp needs flat Meadows 3-8 km out. It now has about twice the Meadows (37-96 places).
+- **Stardust** (3.0.1, wild) has almost no Mountain on most seeds and no room for Moder's altar or Hildir's cave. Moved to `presets/archive`.
+- Settings that make mountains low (a mountain height of 25 with a low mountain threshold, used by many river and lake worlds in the world gallery) cost Moder's altar and Hildir's cave. The river and lake presets here use steeper "highland" ground instead, which keeps both.
+
+New recommended presets: **Whirlpool** (the five-armed spiral our own server runs, with rock-terraced river banks), **Pinwheel**, **Pinwheel Rivers**, **Hurricane Lakes**, **Horseshoe Lakes**, **Great Eye**, **Lake Ring**, **Great Lakes**, **Heartland** and **Tidy Biomes** (the last two from a search for bigger, less scattered biome patches). **Great Rivers** and **Inland Sea** moved up from wild. New wild preset: **Horseshoe Waterways**, a river web you can sail most of the way across.
+
+Wild presets in the README now say what their catch is (The Alps: little Meadows; Meadow Empire: no room for the Bog Witch; Atoll: few places for several key locations on some seeds). The other wild presets carry a line saying they were not checked for boss and trader locations.
+
+Retired to `presets/archive` (still there to copy): Drowned World, Dry Lands, Fine Detail, Lakelands, Misty Realm, River Kingdom, Round Continents, Spiral Galaxy and Stardust. Most looked almost like stock on the map, or another preset now does the same job better.
+
+Also in this release:
+
+- Fixed **Gentle Lowlands**: it had no Mountain biome at all (its flatland amount, 0.45, flattened every mountain away). Now 0.3, with Riverheim's own mountain settings.
+- **Deep Forest** has a little more Meadows, so every seed has a gentle start (at least 5% of the land).
+- 16 new wild presets from a second, harder search of 364 worlds: Half Moon, Horseshoe, Caldera, Hurricane, Purple Haze, Lagoon Country, Green Maze, Candyland, Ringed World, Swamp Lace, Noodle Isles, Golden Heart, The Shoals, Serpent, Golden Spiral and Fortress. Each generates on seeds 400, 1337 and 2024; several are deliberately hard to play.
+
 ## [3.0.1] - 2026-10-25
 
 - Recommended presets: 8 gentle and 9 wild ones are listed in the README, and 13 wild presets are new in `presets/wild` (Great Rivers, Inland Sea, Grand Harbor, Atoll, Canyonlands, The Alps, Meadow Empire, Stardust, Shard Sea, Twin Coil, Island Chains, Shattered, Biome Chaos). Each generated on seeds 400 and 1337 with Riverheim 1.2.1.

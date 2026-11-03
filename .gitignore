@@ -25,3 +25,6 @@ tests/out/
 # Local reference copy of the Gurebu-Riverheim_AtlasBuilder package (third-party) and local logs
 Gurebu-Riverheim_AtlasBuilder/
 logs/
+
+# Local editor workspaces
+*.code-workspace
