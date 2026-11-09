@@ -1,5 +1,20 @@
 # Riverheim Config - Changelog
 
+## [3.1.1] - 2026-11-08
+
+Works with Riverheim 1.3.1, which now creates its worlds through Gurebu's Worldhalla. Riverheim 1.2.x still works.
+
+- All 101 settings were checked against Riverheim 1.3.1: every one still reaches its field, and every default is
+  unchanged. Seed 400 with the BEST preset draws a pixel-identical map to Riverheim 1.2.1.
+- Tested in game with Riverheim 1.3.1 and Worldhalla 1.0.0: the settings apply to new worlds, and Worldhalla's New
+  World preview already shows them.
+- The Expand World Size fix (forests, vegetation and forest-bound locations in stretched worlds) works again on
+  Riverheim 1.3. Riverheim 1.3 removed the call it used to recognise a Riverheim world, so on 1.3 it had only logged a
+  warning and done nothing. Not yet retested in game with Expand World Size.
+- The Thunderstore dependency is now Gurebu-Riverheim 1.3.1.
+- Generation is unchanged, so 3.1.1 plays alongside 3.0.x and 3.1.0.
+
+
 ## [3.1.0] - 2026-11-03
 
 ### New settings

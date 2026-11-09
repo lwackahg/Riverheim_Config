@@ -1,6 +1,6 @@
-# Riverheim Config 3.0.0 Source
+# Riverheim Config 3.1.1 Source
 
-This source targets Gurebu-Riverheim 1.2.x. It patches `Riverheim.Configuration.ConfigManager.GetConfig` and modifies the returned generation configuration immediately before Riverheim runs its pipeline. Settings left at their default are not written, so Riverheim keeps its own value for them.
+This source targets Gurebu-Riverheim 1.2.x and 1.3.x (a Worldhalla generator; the hook below is the same in both). It patches `Riverheim.Configuration.ConfigManager.GetConfig` and modifies the returned generation configuration immediately before Riverheim runs its pipeline. Settings left at their default are not written, so Riverheim keeps its own value for them.
 
 - `RiverheimSettings.cs`: every setting (section, key, default, range, description, field path) and the reflection code that applies it. Shared, unchanged, with the AtlasBuilder UI launcher (https://github.com/lwackahg/atlasbuilder-ui-repo), where the C# 5 compiler that ships with Windows compiles it into a startup hook for Riverheim AtlasBuilder.
 - `ExpandWorldSizeCompatibility.cs`: makes forests, vegetation and forest-bound locations follow Expand World Size stretching.

@@ -272,6 +272,11 @@ namespace RiverheimConfig.Tests
                     }
                 }
             }
+            int tokens = AddCancellationTokens(dev.MainModule, core.MainModule);
+            if (tokens > 0)
+            {
+                Console.WriteLine("  " + tokens + " call(s) given Riverheim 1.3's CancellationToken parameter");
+            }
             dev.Write(Path.Combine(outDir, "Riverheim.Dev.dll"));
             if (patched == 0)
             {
@@ -280,6 +285,65 @@ namespace RiverheimConfig.Tests
             }
             Console.WriteLine("Wrote Riverheim.Core.dll and Riverheim.Dev.dll to " + outDir);
             return 0;
+        }
+
+        // Riverheim 1.3 gave GeneratorPipeline.Compute a trailing CancellationToken parameter (with a default value).
+        // AtlasBuilder 1.0.0 was compiled against the old signature, so each call to a Riverheim method that now only
+        // exists with that extra parameter is pointed at the new one, passing CancellationToken.None. Same as the
+        // launcher's RiverheimEngineBuilder.
+        private static int AddCancellationTokens(Mono.Cecil.ModuleDefinition dev, Mono.Cecil.ModuleDefinition core)
+        {
+            int patched = 0;
+            foreach (Mono.Cecil.MethodDefinition method in dev.GetTypes().SelectMany(t => t.Methods).Where(m => m.HasBody))
+            {
+                Mono.Cecil.Cil.ILProcessor il = method.Body.GetILProcessor();
+                Mono.Collections.Generic.Collection<Mono.Cecil.Cil.Instruction> code = method.Body.Instructions;
+                for (int i = 0; i < code.Count; i++)
+                {
+                    if (code[i].Operand is not Mono.Cecil.MethodReference called
+                        || (code[i].OpCode != Mono.Cecil.Cil.OpCodes.Call && code[i].OpCode != Mono.Cecil.Cil.OpCodes.Callvirt))
+                    {
+                        continue;
+                    }
+                    Mono.Cecil.TypeDefinition owner = core.GetType(called.DeclaringType.FullName);
+                    Mono.Cecil.MethodDefinition replacement = owner == null ? null : FindWithTrailingToken(owner, called);
+                    if (replacement == null)
+                    {
+                        continue;
+                    }
+                    Mono.Cecil.TypeReference token = dev.ImportReference(replacement.Parameters[^1].ParameterType);
+                    Mono.Cecil.MethodReference target = new Mono.Cecil.MethodReference(called.Name, called.ReturnType, called.DeclaringType)
+                    {
+                        HasThis = called.HasThis,
+                        ExplicitThis = called.ExplicitThis,
+                        CallingConvention = called.CallingConvention
+                    };
+                    foreach (Mono.Cecil.ParameterDefinition parameter in called.Parameters)
+                    {
+                        target.Parameters.Add(new Mono.Cecil.ParameterDefinition(parameter.ParameterType));
+                    }
+                    target.Parameters.Add(new Mono.Cecil.ParameterDefinition(token));
+                    code[i].Operand = target;
+                    il.InsertBefore(code[i], il.Create(Mono.Cecil.Cil.OpCodes.Call, new Mono.Cecil.MethodReference("get_None", token, token)));
+                    i++;
+                    patched++;
+                }
+            }
+            return patched;
+        }
+
+        // The overload of called's method with one more parameter, a CancellationToken, or null when the method still
+        // exists as called or has no such overload.
+        private static Mono.Cecil.MethodDefinition FindWithTrailingToken(Mono.Cecil.TypeDefinition owner, Mono.Cecil.MethodReference called)
+        {
+            int n = called.Parameters.Count;
+            IEnumerable<Mono.Cecil.MethodDefinition> overloads = owner.Methods.Where(m => m.Name == called.Name && m.Parameters.Count >= n
+                && Enumerable.Range(0, n).All(i => m.Parameters[i].ParameterType.FullName == called.Parameters[i].ParameterType.FullName));
+            if (overloads.Any(m => m.Parameters.Count == n))
+            {
+                return null;
+            }
+            return overloads.FirstOrDefault(m => m.Parameters.Count == n + 1 && m.Parameters[n].ParameterType.FullName == "System.Threading.CancellationToken");
         }
 
         private static int Dump(string dll, string version)

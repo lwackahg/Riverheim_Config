@@ -1,14 +1,16 @@
 # Riverheim Config
 
-Server-synchronized world-generation controls for [Gurebu's Riverheim](https://thunderstore.io/c/valheim/p/Gurebu/Riverheim/) 1.2.x.
+Server-synchronized world-generation controls for [Gurebu's Riverheim](https://thunderstore.io/c/valheim/p/Gurebu/Riverheim/) 1.3 (with Worldhalla) and 1.2.
 
 Riverheim itself has no player-facing options. This companion mod adds a config file for the parts of Riverheim's world generation that are safe to turn: world size and depths, rivers, lakes, biome placement and amounts, biome bands, landmass shape, mountains, river features, sub-biomes and terrain feel. Settings are applied at Riverheim's `ConfigManager.GetConfig` entry point, immediately before a world is generated.
+
+**Riverheim 1.3 and Worldhalla:** Riverheim now creates its worlds through Gurebu's [Worldhalla](https://thunderstore.io/c/valheim/p/Gurebu/Worldhalla/), and this mod works the same way there. Worldhalla's New World screen draws a preview of the world when you pick the Riverheim generator, and that preview already uses your settings: change the config file, press the seed's reroll button, and the map redraws with the new values (tested in game with Riverheim 1.3.1 and Worldhalla 1.0.0). The **Preset** choice under *Generator settings* is Riverheim's own; leave it on Default, since this mod's settings apply on top of whichever one is chosen. Before moving an existing world from Riverheim 1.2 to 1.3, back up its `.fwl` and `.db`: Worldhalla converts the world the first time it saves it, and Riverheim 1.2 cannot open it after that.
 
 **Preview before you commit:** every setting here is the same setting, with the same name and default, as in the [Riverheim AtlasBuilder UI](https://github.com/lwackahg/atlasbuilder-ui-repo), a launcher for Gurebu's [Riverheim AtlasBuilder](https://thunderstore.io/c/valheim/p/Gurebu/Riverheim_AtlasBuilder/). Draw maps of your seed with your settings, then **Export config** writes the config file for your server.
 
 ## Controls
 
-Every default is Riverheim 1.2.1's own value, and **a setting left at its default is not written at all**, so an untouched config generates stock Riverheim worlds even if a Riverheim update changes a default. The full list with defaults, ranges and descriptions is in [SETTINGS.md](https://github.com/lwackahg/Riverheim_Config/blob/main/docs/SETTINGS.md); the config file carries the same descriptions.
+Every default is Riverheim 1.2.1's and 1.3.1's own value (they are identical), and **a setting left at its default is not written at all**, so an untouched config generates stock Riverheim worlds even if a Riverheim update changes a default. The full list with defaults, ranges and descriptions is in [SETTINGS.md](https://github.com/lwackahg/Riverheim_Config/blob/main/docs/SETTINGS.md); the config file carries the same descriptions.
 
 - **1. World**: world radius, tile spacing, sea floor depth, ocean biome depth, mountain height, starting area radius
 - **2. Rivers**: origin density and land-neighbour requirement, width formula, pruning, meanders
@@ -31,7 +33,7 @@ Every setting is enforced and synchronized by the server through ServerSync.
 ## Installation
 
 1. Install `denikson-BepInExPack_Valheim` 5.4.2202 or newer.
-2. Install [Riverheim](https://thunderstore.io/c/valheim/p/Gurebu/Riverheim/) (Gurebu-Riverheim) 1.2.x on the server and every client.
+2. Install [Riverheim](https://thunderstore.io/c/valheim/p/Gurebu/Riverheim/) (Gurebu-Riverheim) 1.3.x, which brings Worldhalla with it, or 1.2.x, on the server and every client.
 3. Install this mod on the server and every client.
 4. Start once to create `BepInEx/config/com.valheim.riverheim.config.cfg`, then edit that file on the server, or write it with the [AtlasBuilder UI](https://github.com/lwackahg/atlasbuilder-ui-repo)'s **Export config**.
 
@@ -129,7 +131,7 @@ More wild presets, from two searches of several hundred worlds, are in [`presets
 ## Troubleshooting
 
 - Check `BepInEx/LogOutput.log` for `Riverheim configuration patch applied` and `Applied Riverheim config`.
-- If the log says `ConfigManager.GetConfig was not found`, Riverheim 1.2.x is not installed or an incompatible build is loaded.
+- If the log says `ConfigManager.GetConfig was not found`, Riverheim 1.2.x or 1.3.x is not installed or an incompatible build is loaded.
 - If it lists settings that were not applied, do not generate a production world; the upstream configuration layout has changed and this companion needs an update.
 - A warning `This Riverheim build has no field for: ...` means an older Riverheim is installed; those settings are left out.
 

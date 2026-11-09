@@ -170,6 +170,11 @@ if ($Engine -eq 'Installed') {
         Get-ChildItem -LiteralPath (Join-Path $ValheimDir 'valheim_Data\Managed') -Filter '*.dll' -File |
             Where-Object { $_.Name -notmatch '^(System\..*|mscorlib|netstandard|Microsoft\..*)\.dll$' } |
             Copy-Item -Destination $depsDir -Force
+        # Riverheim 1.3 and newer also references Worldhalla.dll (next to it, or in the profile's Gurebu-Worldhalla).
+        $riverheimDir = Split-Path -Parent $RiverheimDll
+        $worldhalla = @($riverheimDir, (Split-Path -Parent $riverheimDir)) | ForEach-Object {
+            Get-ChildItem -LiteralPath $_ -Filter 'Worldhalla.dll' -File -Recurse -Depth 2 -ErrorAction SilentlyContinue } | Select-Object -First 1
+        if ($worldhalla) { Copy-Item -LiteralPath $worldhalla.FullName -Destination $depsDir -Force }
         Set-Content -LiteralPath (Join-Path $installedDir 'ready') -Value "$RiverheimDll`n$ValheimDir`n$BepInExCoreDir" -Encoding UTF8
     }
     $core = Get-ChildItem -LiteralPath $extractDir -Filter 'Riverheim.Core.dll' -File -Recurse | Select-Object -First 1

@@ -19,7 +19,7 @@ namespace RiverheimConfig
     {
         private const string PluginGuid = "com.valheim.riverheim.config";
         private const string PluginName = "Riverheim Config";
-        private const string PluginVersion = "3.1.0";
+        private const string PluginVersion = "3.1.1";
         // Oldest version this one can play with: generation is identical since 3.0.0, so 3.0.x players and servers mix.
         private const string MinimumCompatibleVersion = "3.0.0";
         private const string RiverheimConfigMethod = "Riverheim.Configuration.ConfigManager:GetConfig";
@@ -121,7 +121,7 @@ namespace RiverheimConfig
             MethodInfo target = AccessTools.Method(RiverheimConfigMethod);
             if (target == null)
             {
-                log.LogError("Riverheim's ConfigManager.GetConfig was not found. Riverheim Config " + PluginVersion + " is disabled; install Gurebu-Riverheim 1.2.x.");
+                log.LogError("Riverheim's ConfigManager.GetConfig was not found. Riverheim Config " + PluginVersion + " is disabled; install Gurebu-Riverheim 1.2.x or 1.3.x.");
                 return;
             }
 
